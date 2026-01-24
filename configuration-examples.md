@@ -441,11 +441,13 @@ spec:
 ```python
 # power_management.py
 import redfish
+import os
 
 # Connect to iLO
+# Use environment variables for credentials in production
 ilo_host = "https://10.0.0.100"
-ilo_user = "admin"
-ilo_pass = "password"
+ilo_user = os.getenv('ILO_USER', 'admin')
+ilo_pass = os.getenv('ILO_PASSWORD', '<your_password>')  # Replace or set ILO_PASSWORD env var
 
 client = redfish.redfish_client(base_url=ilo_host, username=ilo_user, password=ilo_pass)
 client.login(auth="session")

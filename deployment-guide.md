@@ -237,8 +237,10 @@ newgrp docker
 
 # Install NVIDIA Container Toolkit
 distribution=$(. /etc/os-release;echo $ID$VERSION_ID)
-curl -s -L https://nvidia.github.io/nvidia-docker/gpgkey | sudo apt-key add -
-curl -s -L https://nvidia.github.io/nvidia-docker/$distribution/nvidia-docker.list | sudo tee /etc/apt/sources.list.d/nvidia-docker.list
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -s -L https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
+    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+    sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
 
 sudo apt update
 sudo apt install -y nvidia-container-toolkit
@@ -360,13 +362,21 @@ nvtop
 ```python
 import requests
 import json
+import urllib3
 
-# iLO credentials
+# Disable warnings for self-signed certificates (not recommended for production)
+# In production, use proper certificate verification
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+# iLO credentials - use environment variables or secrets management in production
 ilo_ip = "10.0.0.100"
 username = "admin"
-password = "password"
+password = "password"  # Use os.getenv('ILO_PASSWORD') in production
 
 # Get system info
+# Note: verify=False is used here for demo purposes only
+# In production, either use verify=True with proper CA certificates
+# or configure iLO with a valid certificate
 url = f"https://{ilo_ip}/redfish/v1/systems/1"
 response = requests.get(url, auth=(username, password), verify=False)
 print(json.dumps(response.json(), indent=2))
